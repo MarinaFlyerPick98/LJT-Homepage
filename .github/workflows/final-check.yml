@@ -1,0 +1,46 @@
+name: Final check
+
+on:
+  workflow_dispatch:
+
+jobs:
+  build:
+    runs-on: ubuntu-24.04
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v7.0.1
+      - name: Setup Ruby
+        uses: ruby/setup-ruby@v1.328.0
+        with:
+          ruby-version: '3.1'
+          bundler-cache: true
+      - name: Build with Jekyll
+        run: bundle exec jekyll build
+        env:
+          JEKYLL_ENV: production
+      - name: Verify rendered pages
+        run: |
+          python3 - <<'EOF'
+          import pathlib
+          idx = pathlib.Path('_site/index.html').read_text()
+          pubs = pathlib.Path('_site/publications/index.html').read_text()
+          cv = pathlib.Path('_site/cv/index.html').read_text()
+          checks = [
+              "Junteng Liu", "HKUST NLP Group", "Shanghai Jiao Tong University",
+              "MINIMAX", "Tencent WXG", "Shanghai AI Lab",
+              "SynLogic", "On the Perception Bottleneck of VLMs for Chart Understanding",
+              "On the Universal Truthfulness Hyperplane Inside LLMs", "In-Context Sharpness as Alerts",
+              "C-Eval", "Composing Parameter-Efficient Modules with Arithmetic Operations",
+              "Zhiyuan Honor Scholarship", "jliugi@connect.ust.hk", "Vicent0205", "junteng88716710"
+          ]
+          cv_checks = ["Ph.D. in Computer Science", "B.Eng.", "MINIMAX", "Tencent WXG", "Shanghai AI Lab", "Natural Language Processing", "Machine Learning", "Zhiyuan Honor Scholarship", "Professor Junxian He", "Zifei Shan", "Yu Cheng"]
+          print("INDEX:")
+          for c in checks:
+              print(f"{c} => {c in idx}")
+          print("PUBLICATIONS:")
+          for c in checks[6:12]:
+              print(f"{c} => {c in pubs}")
+          print("CV:")
+          for c in cv_checks:
+              print(f"{c} => {c in cv}")
+          EOF
